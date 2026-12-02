@@ -3,41 +3,52 @@
 <title>매물 보기 | 용산 호반J부동산</title><meta name="robots" content="noindex,nofollow">
 <meta name="description" content="용산 일대 오피스텔·아파트 매매·전세·월세 매물 목록.">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="assets/site.css?v=12021600"></head><body>
+<link rel="stylesheet" href="assets/site.css?v=12021700"></head><body>
 <main class="wrap"><section>
  <h2>매물 보기 <span class="mut" id="cnt"></span></h2>
  <p class="mut" style="margin-top:-6px">지금 거래 가능한 매물이에요. 정확한 호수는 공개하지 않고 층(저·중·고층)만 표시해요.</p>
  <div class="search" style="margin-bottom:6px"><input id="no" inputmode="numeric" placeholder="네이버 매물번호로 조회 (예: 2663919948)"><button type="button" id="nobtn" class="pill">조회</button></div>
  <div id="nores" style="margin-bottom:12px"></div>
- <div class="filters" id="cat"></div><div class="filters" id="deal"></div>
- <div class="fbar"><select id="cx"></select><select id="ar"><option value="">면적 전체</option><option value="0-33">33㎡ 이하 (10평 이하)</option><option value="33-60">33~60㎡ (10~18평)</option><option value="60-85">60~85㎡ (18~26평)</option><option value="85-135">85~135㎡ (26~41평)</option><option value="135-9999">135㎡ 이상 (41평 이상)</option></select>
- <select id="pr"><option value="">가격 전체</option><option value="5000">5천만 이하</option><option value="10000">1억 이하</option><option value="30000">3억 이하</option><option value="50000">5억 이하</option><option value="100000">10억 이하</option><option value="200000">20억 이하</option><option value="9999999">20억 초과</option></select>
- <select id="rt"><option value="">월세 전체</option><option value="50">50만 이하</option><option value="100">100만 이하</option><option value="150">150만 이하</option><option value="200">200만 이하</option><option value="9999">200만 초과</option></select>
- <select id="fl"><option value="">층 전체</option><option>저층</option><option>중층</option><option>고층</option></select><select id="dr"><option value="">방향 전체</option></select>
- <select id="sort"><option value="new">최신순</option><option value="low">가격 낮은순</option><option value="high">가격 높은순</option><option value="area">넓은 면적순</option></select></div>
+ <div class="filters" id="cat"></div>
+ <div class="search" style="margin-bottom:6px"><input id="q" placeholder="검색 (띄어쓰기=모두) 예: 센트럴파크 고층 남향 월세 150만원이하"><button type="button" id="qx" class="pill" title="검색·필터 모두 지우기">전체 해제</button></div>
+ <p class="mut" style="font-size:12px;margin:0 0 8px">금액은 <b>월세 300만원이하</b> · <b>전세 5억이하</b> · <b>매매 10억~20억</b> 처럼 쓰면 돼요. 월세는 보증금이 아니라 월세 기준이에요(보증금은 <b>월세 보증금 1억이하</b>).</p>
+ <div class="fr"><span class="mut">단지</span><div class="filters" id="cx"></div></div>
+ <div class="fr"><span class="mut">거래</span><div class="filters" id="deal"></div><span class="mut">| 층</span><div class="filters" id="fl"></div><span class="mut">| 향</span><div class="filters" id="dr"></div></div>
+ <div class="fr"><span class="mut">평형</span><input id="py1" inputmode="decimal" placeholder="부터" style="width:56px">~<input id="py2" inputmode="decimal" placeholder="까지" style="width:56px"><span class="mut">평 | 정렬</span><select id="sort"><option value="new">최신순</option><option value="low">가격 낮은순</option><option value="high">가격 높은순</option><option value="area">넓은 면적순</option></select></div>
  <div class="grid" id="list"></div>
 </section></main>
-<script src="assets/site.js?v=12021600"></script>
+<script src="assets/site.js?v=12021700"></script>
 <script>
-let L=[],K='',D='';const P=new URLSearchParams(location.search);D=P.get('deal')||'';const $=i=>document.getElementById(i);
+let L=[],K='',D='',C='',F='',DR='';const P=new URLSearchParams(location.search);D=P.get('deal')||'';const $=i=>document.getElementById(i);
+$('q').value=P.get('q')||'';
 const pv=x=>x.sale||x.jeonse||x.deposit||0;
-function chipRow(el,vals,cur,set){el.innerHTML=['전체',...vals].map(v=>`<button class="${(v==='전체'?'':v)===cur?'on':''}">${v}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.textContent==='전체'?'':b.textContent);draw()})}
-function fill(id,vals,all){const e=$(id),c=e.value;e.innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('');e.value=vals.includes(c)?c:''}
-function draw(){const base=L.filter(x=>!x.lk);chipRow($('cat'),[...new Set(base.map(x=>x.cat))],K,v=>{K=v;$('cx').value=''});chipRow($('deal'),['매매','전세','월세'],D,v=>D=v);
- fill('cx',[...new Set(base.filter(x=>!K||x.cat===K).map(x=>x.complex))],'단지 전체');if(!$('dr').dataset.f){fill('dr',[...new Set(base.map(x=>x.dir).filter(Boolean))],'방향 전체');$('dr').dataset.f=1}
- $('rt').style.display=D==='월세'?'':'none';
- const C=$('cx').value,A=$('ar').value,PR=+$('pr').value||0,RT=+$('rt').value||0,F=$('fl').value,DR=$('dr').value;
- let r=base.filter(x=>(!K||x.cat===K)&&(!D||(x.deals||[x.deal]).includes(D))&&(!C||x.complex===C)&&(!F||x.floor===F)&&(!DR||x.dir===DR));
- if(A){const[lo,hi]=A.split('-').map(Number);r=r.filter(x=>x.area!=null&&x.area>lo&&x.area<=hi)}
- if(PR){r=r.filter(x=>{const v=D==='월세'?(x.deposit||0):pv(x);return PR===9999999?v>200000:v>0&&v<=PR})}
- if(RT&&D==='월세'){r=r.filter(x=>RT===9999?(x.rent||0)>200:(x.rent||0)<=RT&&x.rent>0)}
+function chipRow(el,items,cur,set){el.innerHTML=[['','전체'],...items].map(([v,l])=>`<button class="${v===cur?'on':''}" data-v="${esc(v)}">${esc(l)}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.v);draw()})}
+function cnt(arr,f){const m={};arr.forEach(x=>{const k=f(x);if(k)m[k]=(m[k]||0)+1});return m}
+function num(t,u){const v=parseFloat(t);return u==='억'?v*10000:v}
+// 금액 말투: [거래] 5억이하 / 300만원이하 / 10억~20억 / 3억이상
+function price(tok,t){const m=t.match(/^(?:(매매|전세|월세|보증금))?\s*(\d+(?:\.\d+)?)(억|만)?(?:원)?(?:~(\d+(?:\.\d+)?)(억|만)?(?:원)?|(이하|이상))?$/);return m?m:null}
+function match(x,w,pr){const hay=(x.complex+' '+(x.type||'')+' '+x.cat+' '+(x.floor||'')+' '+(x.dir||'')+'향 '+(x.deals||[]).join(' ')+' '+(x.addr||'')).toLowerCase();return w.every(t=>hay.includes(t))&&pr.every(f=>f(x))}
+function parseQ(q){const toks=q.trim().toLowerCase().split(/\s+/).filter(Boolean),w=[],pr=[];let deal='';
+ for(let i=0;i<toks.length;i++){const t=toks[i];if(['매매','전세','월세','보증금'].includes(t)&&toks[i+1]&&/^\d|^보증금/.test(toks[i+1])){if(t==='보증금'||toks[i+1]==='보증금'&&(deal='월세'))deal='보증금';else deal=t;continue}
+  const m=price(t,t);if(m&&(m[3]||m[2])&&/(억|만|이하|이상|~)/.test(t)&&/^\D*\d/.test(t)){const d=m[1]||deal,u1=m[3]||(m[5]||'만');const a=num(m[2],m[3]||u1),b=m[4]?num(m[4],m[5]||m[3]||'만'):null,op=m[6];
+   pr.push(x=>{let v;if(d==='월세'&&!m[3]&&!m[5]||d==='월세'&&m[3]!=='억'&&u1!=='억'){v=x.rent}else if(d==='월세'||d==='보증금'){v=x.deposit}else if(d==='전세'){v=x.jeonse}else if(d==='매매'){v=x.sale}else v=pv(x);if(v==null||v===0)return false;if(b!=null)return v>=a&&v<=b;return op==='이상'?v>=a:op==='이하'?v<=a:v===a});if(d==='월세'||d==='전세'||d==='매매'||d==='보증금')pr.push(x=>(x.deals||[]).includes(d==='보증금'?'월세':d));continue}
+  if(m&&m[1]&&!/\d/.test(t))continue;w.push(t)}
+ return [w,pr]}
+function draw(){const base=L.filter(x=>!x.lk);const cats=cnt(base,x=>x.cat);
+ $('cat').innerHTML=[['','전체 '+base.length],...Object.keys(cats).map(c=>[c,c+' '+cats[c]])].map(([v,l])=>`<button class="${v===K?'on':''}" data-v="${esc(v)}">${esc(l)}</button>`).join('');$('cat').querySelectorAll('button').forEach(b=>b.onclick=()=>{K=b.dataset.v;C='';draw()});
+ const inK=base.filter(x=>!K||x.cat===K),cx=cnt(inK,x=>x.complex);
+ chipRow($('cx'),Object.keys(cx).sort((a,b)=>cx[b]-cx[a]).map(c=>[c,c+' '+cx[c]]),C,v=>C=v);
+ chipRow($('deal'),['매매','전세','월세'].map(d=>[d,d]),D,v=>D=v);chipRow($('fl'),['저층','중층','고층'].map(d=>[d,d]),F,v=>F=v);
+ chipRow($('dr'),[...new Set(base.map(x=>x.dir).filter(Boolean))].sort().map(d=>[d,d+'향']),DR,v=>DR=v);
+ const [w,pr]=parseQ($('q').value),p1=parseFloat($('py1').value),p2=parseFloat($('py2').value);
+ let r=inK.filter(x=>(!D||(x.deals||[x.deal]).includes(D))&&(!C||x.complex===C)&&(!F||x.floor===F)&&(!DR||x.dir===DR)&&(isNaN(p1)||(x.pyeong||0)>=p1)&&(isNaN(p2)||(x.pyeong||0)<=p2)&&match(x,w,pr));
  const s=$('sort').value;r.sort((a,b)=>s==='low'?pv(a)-pv(b):s==='high'?pv(b)-pv(a):s==='area'?(b.pyeong||0)-(a.pyeong||0):0);
  $('cnt').textContent=r.length+'건';$('list').innerHTML=r.slice(0,300).map(x=>card(x)).join('')+(r.length>300?'<p class="mut">300건까지 보여 드려요. 조건을 더 골라 주세요.</p>':'')||'<p class="mut">조건에 맞는 매물이 없어요.</p>'}
 function lookup(){const n=$('no').value.replace(/\D/g,''),o=$('nores');if(!n){o.innerHTML='';return}
  const m=L.find(x=>(x.nos||[]).includes(n));o.innerHTML=m?`<div class="grid">${card(m)}</div>${m.lk?'<p class="mut">광고 중인 매물이에요. 현재 거래 가능 여부는 02-797-3575로 확인해 주세요.</p>':''}`:'<p class="mut">우리 사무소 광고에서 찾지 못했어요. 번호를 다시 확인하시거나 02-797-3575로 문의해 주세요.</p>'}
 document.addEventListener('click',e=>{const c=e.target.closest('.card[data-id]');if(!c||e.target.closest('a'))return;const x=L.find(y=>y.id===c.dataset.id);if(x)openDetail(x)});
 $('nobtn').onclick=lookup;$('no').onkeydown=e=>{if(e.key==='Enter')lookup()};const NP=P.get('no');if(NP)$('no').value=NP;
-['cx','ar','pr','rt','fl','dr','sort'].forEach(i=>$(i).onchange=draw);
+$('sort').onchange=draw;['q','py1','py2'].forEach(i=>$(i).oninput=draw);$('qx').onclick=()=>{K=D=C=F=DR='';['q','py1','py2'].forEach(i=>$(i).value='');draw()};
 loadListings().then(d=>{L=d;chrome('listings');draw();if(NP)lookup()});
 </script>
 </body></html>
