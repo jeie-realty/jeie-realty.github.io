@@ -8,6 +8,8 @@
  <h2>매물 보기 <span class="mut" id="cnt"></span></h2>
  <p class="mut" style="margin-top:-6px">지금 거래 가능한 매물이에요. 정확한 호수는 공개하지 않고 층(저·중·고층)만 표시해요. 사진은 순서대로 올리는 중이에요.</p>
  <div class="search" style="margin-bottom:12px"><input id="q" placeholder="단지명·타입 검색 (사이트 안 검색)"><select id="sort"><option value="new">최신순</option><option value="low">가격 낮은순</option><option value="high">가격 높은순</option><option value="area">넓은 면적순</option></select></div>
+ <div class="search" style="margin-bottom:6px"><input id="no" inputmode="numeric" placeholder="네이버 매물번호로 조회 (예: 2663919948)"><button type="button" id="nobtn" class="pill">조회</button></div>
+ <div id="nores" style="margin-bottom:12px"></div>
  <div class="filters" id="cat"></div><div class="filters" id="deal"></div><div class="filters" id="cx"></div>
  <div class="grid" id="list"></div>
 </section></main>
@@ -21,5 +23,9 @@ function draw(){const cats=[...new Set(L.map(x=>x.cat))];chipRow(document.getEle
  const w=q.value.trim().toLowerCase();let r=L.filter(x=>(!K||x.cat===K)&&(!D||(x.deals||[x.deal]).includes(D))&&(!C||x.complex===C)&&(!w||(x.complex+' '+(x.type||'')+' '+x.cat).toLowerCase().includes(w)));
  const s=document.getElementById('sort').value;r.sort((a,b)=>s==='low'?pv(a)-pv(b):s==='high'?pv(b)-pv(a):s==='area'?(b.pyeong||0)-(a.pyeong||0):0);
  document.getElementById('cnt').textContent=r.length+'건';document.getElementById('list').innerHTML=r.slice(0,300).map(x=>card(x)).join('')+(r.length>300?'<p class="mut">300건까지 보여 드려요. 단지나 조건을 골라 주세요.</p>':'')||'<p class="mut">조건에 맞는 매물이 없어요.</p>'}
-q.oninput=draw;document.getElementById('sort').onchange=draw;loadListings().then(d=>{L=d;chrome('listings');draw()});</script>
+function lookup(){const n=document.getElementById('no').value.replace(/\D/g,''),o=document.getElementById('nores');if(!n){o.innerHTML='';return}
+ const m=L.find(x=>(x.nos||[]).includes(n));o.innerHTML=m?`<div class="grid">${card(m)}</div>`:'<p class="mut">지금 거래 가능한 우리 사무소 광고에서 찾지 못했어요. 번호를 다시 확인하시거나 02-797-3575로 문의해 주세요.</p>'}
+document.getElementById('nobtn').onclick=lookup;document.getElementById('no').onkeydown=e=>{if(e.key==='Enter')lookup()};
+const NP=P.get('no');if(NP)document.getElementById('no').value=NP;
+q.oninput=draw;document.getElementById('sort').onchange=draw;loadListings().then(d=>{L=d;chrome('listings');draw();if(NP)lookup()});</script>
 </body></html>
