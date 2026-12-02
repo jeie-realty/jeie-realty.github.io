@@ -3,21 +3,21 @@
 <title>매물 보기 | 용산 호반J부동산</title><meta name="robots" content="noindex,nofollow">
 <meta name="description" content="용산 일대 오피스텔·아파트 매매·전세·월세 매물 목록.">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="assets/site.css?v=12021500"></head><body>
+<link rel="stylesheet" href="assets/site.css?v=12021600"></head><body>
 <main class="wrap"><section>
  <h2>매물 보기 <span class="mut" id="cnt"></span></h2>
  <p class="mut" style="margin-top:-6px">지금 거래 가능한 매물이에요. 정확한 호수는 공개하지 않고 층(저·중·고층)만 표시해요.</p>
  <div class="search" style="margin-bottom:6px"><input id="no" inputmode="numeric" placeholder="네이버 매물번호로 조회 (예: 2663919948)"><button type="button" id="nobtn" class="pill">조회</button></div>
  <div id="nores" style="margin-bottom:12px"></div>
  <div class="filters" id="cat"></div><div class="filters" id="deal"></div>
- <div class="fbar"><select id="cx"></select><select id="ar"><option value="">면적 전체</option><option value="0-33">33㎡ 이하</option><option value="33-60">33~60㎡</option><option value="60-85">60~85㎡</option><option value="85-135">85~135㎡</option><option value="135-9999">135㎡ 이상</option></select>
+ <div class="fbar"><select id="cx"></select><select id="ar"><option value="">면적 전체</option><option value="0-33">33㎡ 이하 (10평 이하)</option><option value="33-60">33~60㎡ (10~18평)</option><option value="60-85">60~85㎡ (18~26평)</option><option value="85-135">85~135㎡ (26~41평)</option><option value="135-9999">135㎡ 이상 (41평 이상)</option></select>
  <select id="pr"><option value="">가격 전체</option><option value="5000">5천만 이하</option><option value="10000">1억 이하</option><option value="30000">3억 이하</option><option value="50000">5억 이하</option><option value="100000">10억 이하</option><option value="200000">20억 이하</option><option value="9999999">20억 초과</option></select>
  <select id="rt"><option value="">월세 전체</option><option value="50">50만 이하</option><option value="100">100만 이하</option><option value="150">150만 이하</option><option value="200">200만 이하</option><option value="9999">200만 초과</option></select>
  <select id="fl"><option value="">층 전체</option><option>저층</option><option>중층</option><option>고층</option></select><select id="dr"><option value="">방향 전체</option></select>
  <select id="sort"><option value="new">최신순</option><option value="low">가격 낮은순</option><option value="high">가격 높은순</option><option value="area">넓은 면적순</option></select></div>
  <div class="grid" id="list"></div>
 </section></main>
-<script src="assets/site.js?v=12021500"></script>
+<script src="assets/site.js?v=12021600"></script>
 <script>
 let L=[],K='',D='';const P=new URLSearchParams(location.search);D=P.get('deal')||'';const $=i=>document.getElementById(i);
 const pv=x=>x.sale||x.jeonse||x.deposit||0;
@@ -35,6 +35,7 @@ function draw(){const base=L.filter(x=>!x.lk);chipRow($('cat'),[...new Set(base.
  $('cnt').textContent=r.length+'건';$('list').innerHTML=r.slice(0,300).map(x=>card(x)).join('')+(r.length>300?'<p class="mut">300건까지 보여 드려요. 조건을 더 골라 주세요.</p>':'')||'<p class="mut">조건에 맞는 매물이 없어요.</p>'}
 function lookup(){const n=$('no').value.replace(/\D/g,''),o=$('nores');if(!n){o.innerHTML='';return}
  const m=L.find(x=>(x.nos||[]).includes(n));o.innerHTML=m?`<div class="grid">${card(m)}</div>${m.lk?'<p class="mut">광고 중인 매물이에요. 현재 거래 가능 여부는 02-797-3575로 확인해 주세요.</p>':''}`:'<p class="mut">우리 사무소 광고에서 찾지 못했어요. 번호를 다시 확인하시거나 02-797-3575로 문의해 주세요.</p>'}
+document.addEventListener('click',e=>{const c=e.target.closest('.card[data-id]');if(!c||e.target.closest('a'))return;const x=L.find(y=>y.id===c.dataset.id);if(x)openDetail(x)});
 $('nobtn').onclick=lookup;$('no').onkeydown=e=>{if(e.key==='Enter')lookup()};const NP=P.get('no');if(NP)$('no').value=NP;
 ['cx','ar','pr','rt','fl','dr','sort'].forEach(i=>$(i).onchange=draw);
 loadListings().then(d=>{L=d;chrome('listings');draw();if(NP)lookup()});

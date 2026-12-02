@@ -16,7 +16,7 @@ function photo(x){const h=HUES[x.deal]||200;return `<div class="ph" style="backg
  <span class="tag">${esc(x.cat||x.deal)}</span><span class="cnt">${x.vr?'VR 있음':'사진 준비 중'}</span></div>`}
 function card(x,extra=''){const sz=x.pyeong?`${x.pyeongKind||'전용'} ${x.pyeong}평${x.area?` (${x.area}㎡)`:''}`:'';
  const nv=(x.nos||[]).find(n=>/^\d{10}$/.test(n));
- return `<article class="card"><div class="b"><div class="ct"><span class="chip">${esc(x.cat||'')}</span>${x.lk?'<span class="chip">광고 중</span>':''}</div>${priceHtml(x)}
+ return `<article class="card" data-id="${esc(x.id||'')}"><div class="b"><div class="ct"><span class="chip">${esc(x.cat||'')}</span>${x.lk?'<span class="chip">광고 중</span>':''}</div>${priceHtml(x)}
  <div><b>${esc(x.complex)}</b>${x.type?` <span class="mut">· ${esc(x.type)}타입</span>`:''}</div>
  <div class="mut" style="font-size:14px">${[sz,x.floor,x.dir?x.dir+'향':''].filter(Boolean).map(esc).join(' · ')}</div>
  ${x.addr?`<div class="mut" style="font-size:13px">소재지 ${esc(x.addr)}</div>`:''}
@@ -47,3 +47,8 @@ function chrome(active){
  const line=[OFFICE.ceo&&`대표 ${OFFICE.ceo}`,OFFICE.reg&&`등록번호 ${OFFICE.reg}`].filter(Boolean).join(' · '),line2=[OFFICE.addr,OFFICE.tel&&`전화 ${OFFICE.tel}`,OFFICE.mobile&&`휴대폰 ${OFFICE.mobile}`,OFFICE.fax&&`팩스 ${OFFICE.fax}`,OFFICE.email&&`이메일 ${OFFICE.email}`,OFFICE.hours].filter(Boolean).join(' · ');
  document.body.insertAdjacentHTML('beforeend',`<footer><div class="wrap"><b>${OFFICE.legal||OFFICE.name}</b>${OFFICE.legal?` · ${OFFICE.name}`:''}<br>${line}${line2?'<br>'+line2:''}
  <div class="legal">매물 정보는 공인중개사법 제18조의2에 따른 중개대상물 표시·광고 명시사항(소재지·면적·가격·거래형태·층·방향 등)을 반영해 표시하며, 정확한 호수는 공개하지 않아요. 실제 거래 조건은 상담으로 확인해 주세요.${window.LIST_UPDATED?` · 매물 갱신 ${window.LIST_UPDATED}`:''}</div></div></footer>`)}
+
+function openDetail(x){const nd=x.nd||{},nv=(x.nos||[]).find(n=>/^\d{10}$/.test(n));const sz=x.pyeong?`${x.pyeongKind||'전용'} ${x.pyeong}평${x.area?` (${x.area}㎡)`:''}`:'';
+ const row=(k,v)=>v?`<tr><th>${k}</th><td>${v}</td></tr>`:'';
+ const o=document.createElement('div');o.className='dmask';o.innerHTML=`<div class="dbox" role="dialog" aria-modal="true"><button class="dx" aria-label="닫기">✕</button><h3>매물 요약</h3><table class="dt">${row('매물명',esc(x.complex)+(x.type?` · ${esc(x.type)}타입`:''))}${row('가격',priceHtml(x))}${row('상세정보',[x.cat,sz,x.floor,x.dir?x.dir+'향':''].filter(Boolean).map(esc).join('<br>'))}${row('네이버 광고 설명',nd.desc?esc(nd.desc):'')}${row('등록일',nd.conf?`<span class="chip">${esc(nd.conf)}</span>`:(x.checked?`<span class="chip">${esc(x.checked)} 확인</span>`:''))}${row('소재지',esc(x.addr||''))}</table>${x.lk?'<p class="mut" style="font-size:13px">광고 중인 매물이에요. 현재 거래 가능 여부는 문의로 확인해 주세요.</p>':''}<div class="dbt">${nv?`<a class="nvbtn" style="margin:0" href="https://fin.land.naver.com/articles/${nv}" target="_blank" rel="noopener noreferrer">네이버 상세보기</a>`:''}${x.vr&&/^https:\/\//.test(x.vr)?`<a class="vrbtn" style="margin:0" href="${esc(x.vr)}" target="_blank" rel="noopener noreferrer">VR 보기</a>`:''}<a class="pill" href="tel:027973575">전화 02-797-3575</a></div></div>`;
+ const close=()=>{o.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')close()};o.onclick=e=>{if(e.target===o||e.target.closest('.dx'))close()};document.addEventListener('keydown',kd);document.body.appendChild(o)}
