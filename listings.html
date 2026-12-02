@@ -3,7 +3,7 @@
 <title>매물 보기 | 용산 호반J부동산</title><meta name="robots" content="noindex,nofollow">
 <meta name="description" content="용산 일대 오피스텔·아파트 매매·전세·월세 매물 목록.">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="assets/site.css?v=12021800"></head><body>
+<link rel="stylesheet" href="assets/site.css?v=12022000"></head><body>
 <main class="wrap"><section>
  <h2>매물 보기 <span class="mut" id="cnt"></span></h2>
  <p class="mut" style="margin-top:-6px">지금 거래 가능한 매물이에요. 정확한 호수는 공개하지 않고 층(저·중·고층)만 표시해요.</p>
@@ -11,13 +11,15 @@
  <div id="nores" style="margin-bottom:12px"></div>
  <div class="filters" id="cat"></div>
  <div class="search" style="margin-bottom:6px"><input id="q" placeholder="검색 (띄어쓰기=모두) 예: 센트럴파크 고층 남향 월세 150만원이하"><button type="button" id="qx" class="pill" title="검색·필터 모두 지우기">전체 해제</button></div>
+ <div class="fr"><span class="mut">단지</span><select id="cxs"></select><span class="mut">| 거래</span><div class="filters" id="deal"></div><button type="button" id="mx" class="pill">필터 추가 ▾</button></div>
+ <div id="more" hidden>
  <p class="mut" style="font-size:12px;margin:0 0 8px">금액은 <b>월세 300만원이하</b> · <b>전세 5억이하</b> · <b>매매 10억~20억</b> 처럼 쓰면 돼요. 월세는 보증금이 아니라 월세 기준이에요(보증금은 <b>월세 보증금 1억이하</b>).</p>
- <div class="fr"><span class="mut">단지</span><div class="filters" id="cx"></div></div>
- <div class="fr"><span class="mut">거래</span><div class="filters" id="deal"></div><span class="mut">| 층</span><div class="filters" id="fl"></div><span class="mut">| 향</span><div class="filters" id="dr"></div></div>
+ <div class="fr"><span class="mut">층</span><div class="filters" id="fl"></div><span class="mut">| 향</span><div class="filters" id="dr"></div></div>
  <div class="fr"><span class="mut">평형</span><input id="py1" inputmode="decimal" placeholder="부터" style="width:56px">~<input id="py2" inputmode="decimal" placeholder="까지" style="width:56px"><span class="mut">평 | 정렬</span><select id="sort"><option value="new">최신순</option><option value="low">가격 낮은순</option><option value="high">가격 높은순</option><option value="area">넓은 면적순</option></select></div>
+ </div>
  <div class="grid" id="list"></div>
 </section></main>
-<script src="assets/site.js?v=12021800"></script>
+<script src="assets/site.js?v=12022000"></script>
 <script>
 let L=[],K='',D='',C='',F='',DR='';const P=new URLSearchParams(location.search);D=P.get('deal')||'';const $=i=>document.getElementById(i);
 $('q').value=P.get('q')||'';
@@ -37,7 +39,8 @@ function parseQ(q){const toks=q.trim().toLowerCase().split(/\s+/).filter(Boolean
 function draw(){const base=L.filter(x=>!x.lk);const cats=cnt(base,x=>x.cat);
  $('cat').innerHTML=[['','전체 '+base.length],...Object.keys(cats).map(c=>[c,c+' '+cats[c]])].map(([v,l])=>`<button class="${v===K?'on':''}" data-v="${esc(v)}">${esc(l)}</button>`).join('');$('cat').querySelectorAll('button').forEach(b=>b.onclick=()=>{K=b.dataset.v;C='';draw()});
  const inK=base.filter(x=>!K||x.cat===K),cx=cnt(inK,x=>x.complex);
- chipRow($('cx'),Object.keys(cx).sort((a,b)=>cx[b]-cx[a]).map(c=>[c,c+' '+cx[c]]),C,v=>C=v);
+ {const cs=$('cxs');cs.innerHTML='<option value="">전체 단지 ('+inK.length+')</option>'+Object.keys(cx).sort((a,b)=>cx[b]-cx[a]).map(c=>`<option value="${esc(c)}"${c===C?' selected':''}>${esc(c)} (${cx[c]})</option>`).join('');cs.onchange=()=>{C=cs.value;draw()}}
+ $('mx').textContent=($('more').hidden?'필터 추가 ▾':'필터 접기 ▴')+((F||DR||$('py1').value||$('py2').value)?' •':'');
  chipRow($('deal'),['매매','전세','월세'].map(d=>[d,d]),D,v=>D=v);chipRow($('fl'),['저층','중층','고층'].map(d=>[d,d]),F,v=>F=v);
  chipRow($('dr'),[...new Set(base.map(x=>x.dir).filter(Boolean))].sort().map(d=>[d,d+'향']),DR,v=>DR=v);
  const [w,pr]=parseQ($('q').value),p1=parseFloat($('py1').value),p2=parseFloat($('py2').value);
@@ -48,7 +51,7 @@ function lookup(){const n=$('no').value.replace(/\D/g,''),o=$('nores');if(!n){o.
  const m=L.find(x=>(x.nos||[]).includes(n));o.innerHTML=m?`<div class="grid">${card(m)}</div>${m.lk?'<p class="mut">광고 중인 매물이에요. 현재 거래 가능 여부는 02-797-3575로 확인해 주세요.</p>':''}`:'<p class="mut">우리 사무소 광고에서 찾지 못했어요. 번호를 다시 확인하시거나 02-797-3575로 문의해 주세요.</p>'}
 document.addEventListener('click',e=>{const c=e.target.closest('.card[data-id]');if(!c||e.target.closest('a'))return;const x=L.find(y=>y.id===c.dataset.id);if(x)openDetail(x)});
 $('nobtn').onclick=lookup;$('no').onkeydown=e=>{if(e.key==='Enter')lookup()};const NP=P.get('no');if(NP)$('no').value=NP;
-$('sort').onchange=draw;['q','py1','py2'].forEach(i=>$(i).oninput=draw);$('qx').onclick=()=>{K=D=C=F=DR='';['q','py1','py2'].forEach(i=>$(i).value='');draw()};
+$('sort').onchange=draw;['q','py1','py2'].forEach(i=>$(i).oninput=draw);$('mx').onclick=()=>{$('more').hidden=!$('more').hidden;draw()};$('qx').onclick=()=>{K=D=C=F=DR='';['q','py1','py2'].forEach(i=>$(i).value='');draw()};
 loadListings().then(d=>{L=d;chrome('listings');draw();if(NP)lookup()});
 </script>
 </body></html>
