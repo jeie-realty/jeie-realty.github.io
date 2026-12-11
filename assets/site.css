@@ -151,3 +151,7 @@ form.ask .cap input{flex:1 1 140px;min-width:0;letter-spacing:.2em}
 #more[hidden]{display:none}#cxs{max-width:60vw}.dbox .dt th{width:110px}@media(min-width:700px){.dbox{padding:24px 28px}}
 
 #mmenu{position:absolute;left:0;top:100%;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 6px 18px #0002;min-width:110px}#mmenu[hidden]{display:none}#mmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;font:inherit;color:inherit;cursor:pointer;border-radius:8px}#mmenu button:hover{background:var(--line)}.fx{display:inline-flex;gap:4px;align-items:center}
+
+/* 12/11 모바일 메뉴: 글자 두 줄 꺾임·하위 메뉴 잘림 방지 */
+@media (max-width:760px){nav.main{overflow:visible;flex-wrap:nowrap;gap:0}nav.main>a,nav.main summary{white-space:nowrap;padding:8px 4px;font-size:14.5px}details.dd .menu{white-space:nowrap}}
+@media (max-width:370px){.wrap{padding:0 10px}nav.main>a,nav.main summary{padding:8px 0;font-size:13px}details.dd summary{gap:2px}details.dd summary::after{width:5px;height:5px;margin-left:2px}}
