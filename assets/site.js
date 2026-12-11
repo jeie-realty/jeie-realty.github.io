@@ -28,8 +28,7 @@ function card(x,extra=''){const sz=x.pyeong?`${x.pyeongKind||'전용'} ${x.pyeon
 const NAVER='https://m.land.naver.com/agency/info/jeie3575';
 function chrome(active){
  const sub=(href,l)=>`<a href="${href}">${l}</a>`;
- document.body.insertAdjacentHTML('afterbegin',`<div class="demo-bar">정식 오픈 준비 중인 페이지예요. 매물 조건은 상담으로 꼭 확인해 주세요.</div>
- <header class="top"><div class="wrap">
+ document.body.insertAdjacentHTML('afterbegin',`<header class="top"><div class="wrap">
  <a class="logo" href="index.html"><img class="lt" src="assets/logo.svg" alt="용산 호반J부동산" width="190" height="46"><img class="dk" src="assets/logo-dark.svg" alt="용산 호반J부동산" width="190" height="46"></a>
  <nav class="main" aria-label="주 메뉴">
   <details class="dd${['listings','client'].includes(active)?' on':''}"><summary>매물</summary><div class="menu">${sub('listings.html','매물 보기')}${sub('index.html#complex','전문단지안내')}${sub('client.html','내 매물 보기')}</div></details>
