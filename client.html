@@ -45,7 +45,7 @@ function vrOf(x){let t=String(x.type||'').split('/')[0].replace(/\(.*?\)|\s/g,''
   if(p&&['플랫','알파','로프트'].includes(t))t+=t==='플랫'?(p>=10?10:p>=8?8:7):t==='알파'?(p>=19?20:17):(p<13.5?13:p<14.6?14:15)}
  const v=VR.find(v=>v.danji===x.danji&&v.cat===(x.cat||'오피스텔')&&t===String(v.type).toUpperCase());return v?v.url:null}
 const vrLink=u=>u?`<a class="vrbtn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">VR 보기 <small>${/matterport\.com/.test(u)?'(같은 타입 3D)':'(네이버·같은 평형)'}</small></a>`:'';
-function items(){return (PAGE.items||[]).map(x=>{const {deal,...rest}=x;return norm({...rest,vr:vrOf(x),complex:NAMEMAP[x.danji]||x.danji||'기타',pyeongKind:x.cat==='아파트'?'공급':'전용',deals:String(deal||'').split(',').map(s=>s.trim()).filter(Boolean)})})}
+function items(){return (PAGE.items||[]).map(x=>{const {deal,...rest}=x;return norm({...rest,checked:null,vr:vrOf(x),complex:NAMEMAP[x.danji]||x.danji||'기타',pyeongKind:x.cat==='아파트'?'공급':'전용',deals:String(deal||'').split(',').map(s=>s.trim()).filter(Boolean)})})}
 function condHtml(P){const F=[['입주일',P.move_in],['희망거래유형',P.want_deal],['희망보증금',P.want_deposit],['희망월세',P.want_rent]].filter(([,v])=>v);
  if(!F.length&&!P.cond)return '';
  return `<div class="note"><b>찾으시는 조건</b>${F.length?`<dl class="spec">${F.map(([l,v])=>`<dt>${l}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${P.cond?`<div style="white-space:pre-wrap;margin-top:4px">${esc(P.cond)}</div>`:''}</div>`}
@@ -56,9 +56,9 @@ function route(){if(!PAGE){$('#gate').hidden=false;$('#page').hidden=true;return
  if(d){const x=L.find(y=>String(y.n)===d);
   if(!x){el.innerHTML=`<section><p class="mut">이 페이지에 없는 매물이에요.</p><a href="${back}">← 목록으로</a></section>`;return}
   el.innerHTML=`<section><a href="${back}">← ${esc(PAGE.title)}</a><div style="max-width:560px;margin-top:12px">${card(x,`<dl class="spec">
-   <dt>분류</dt><dd>${esc(x.cat||'')}</dd><dt>단지</dt><dd>${esc(x.complex)}</dd>${x.type?`<dt>타입</dt><dd>${esc(x.type)}</dd>`:''}
+   <dt>분류</dt><dd>${esc(x.cat||'')}</dd><dt>단지</dt><dd>${esc(x.complex)}</dd>${x.type?`<dt>타입</dt><dd>${esc(x.type)}</dd>`:''}${x.room?`<dt>룸타입</dt><dd>${esc(x.room)}</dd>`:''}
    ${x.pyeong?`<dt>면적</dt><dd>${esc(x.pyeongKind)} ${x.pyeong}평${x.area?` (${x.area}㎡)`:''}</dd>`:''}${x.floor?`<dt>층</dt><dd>${esc(x.floor)}</dd>`:''}${x.dir?`<dt>방향</dt><dd>${esc(x.dir)}향</dd>`:''}
-   <dt>거래</dt><dd>${esc((x.deals||[]).join(', ')||'상담')}</dd>${x.checked?`<dt>확인일</dt><dd>${esc(x.checked)}</dd>`:''}<dt>상태</dt><dd>${x.avail?'거래 가능':'<b>거래 상황이 바뀌었어요.</b> 사무소에 확인해 주세요.'}</dd></dl>`)}</div>
+   <dt>거래</dt><dd>${esc((x.deals||[]).join(', ')||'상담')}</dd></dl>`)}</div>
    <div style="margin-top:18px">${telBtn()}</div><p class="mut" style="font-size:13px;margin-top:14px">정확한 호수와 임대인 정보는 상담 때 안내해 드려요.</p></section>`;return}
  el.innerHTML=`<section><h2>${esc(PAGE.title)}</h2><p class="mut" style="margin-top:-8px">${d10(PAGE.created)} 작성 · ${d10(PAGE.expires)}까지 볼 수 있어요</p>
  ${condHtml(PAGE)}
