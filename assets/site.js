@@ -5,6 +5,9 @@ function won(v){if(v==null||v==='')return '';v=Math.round(v);const e=Math.floor(
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // 실제 데이터(data/listings.json) → 카드용 모양으로. 로컬 시안(파일로 열 때)은 가짜 데이터로 대체
 function norm(x){if(x.deal)return x; // 시안 데이터
+ const M={'임대월세':'월세','반전세':'월세','단기':'월세','임대전세':'전세','급매':'매매','지분매매':'매매'},raw=x.deals||[];
+ x={...x,deals:[...new Set(raw.map(d=>M[d]||d))],points:[...(x.points||[]),...raw.filter(d=>['급매','반전세','단기','지분매매'].includes(d))]};
+ if(!x.jeonse&&x.deals.includes('전세')&&!x.deals.includes('월세'))x.jeonse=x.deposit;
  const p=[];for(const d of x.deals||[]){if(d==='매매'&&x.sale)p.push(['매매',won(x.sale)]);else if(d==='전세'&&x.jeonse)p.push(['전세',won(x.jeonse)]);else if(d==='월세'&&(x.deposit||x.rent))p.push(['월세',`${won(x.deposit)||0} / ${x.rent??'-'}만`]);else if(!['매매','전세','월세'].includes(d))p.push([d,''])}
  return {...x,deal:(x.deals||[])[0]||'',prices:p,area:x.pyeong?Math.round(x.pyeong*3.3058*10)/10:null}}
 async function loadListings(){try{const r=await fetch('data/listings.json',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();window.LIST_UPDATED=j.updated;return j.items.map(norm)}catch(e){return (window.DEMO_LISTINGS||[]).map(norm)}}
