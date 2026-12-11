@@ -37,8 +37,15 @@ async function openPage(){const pw=$('#pw').value.trim(),ph=$('#ph').value.repla
   if(j.error){$('#pw').value='';
    if(!tok){msg('전화번호 또는 비밀번호가 맞지 않아요.');return}   // 전화번호 방식은 실패 이유를 알려 주지 않음
    msg(j.error==='wrong'?`비밀번호가 맞지 않아요. (${j.left}번 더 틀리면 잠겨요)`:(ERR[j.error]||'열 수 없어요.'));return}
-  PAGE=j;route()}catch(e){$('#go').disabled=false;msg('연결이 잘 안 돼요. 잠시 후 다시 해 주세요.')}}
-function items(){return (PAGE.items||[]).map(x=>{const {deal,...rest}=x;return norm({...rest,complex:NAMEMAP[x.danji]||x.danji||'기타',pyeongKind:x.cat==='아파트'?'공급':'전용',deals:String(deal||'').split(',').map(s=>s.trim()).filter(Boolean)})})}
+  await vrReady;PAGE=j;route()}catch(e){$('#go').disabled=false;msg('연결이 잘 안 돼요. 잠시 후 다시 해 주세요.')}}
+let VR=[];const vrReady=fetch('data/vr.json').then(r=>r.json()).then(j=>{VR=j}).catch(()=>{});
+// build_site.py의 vr_of와 같은 규칙 (단지·분류·타입)
+function vrOf(x){let t=String(x.type||'').split('/')[0].replace(/\(.*?\)|\s/g,'').toUpperCase();
+ if(x.danji==='에피소드'){t=String(x.type||'').replace(/\s/g,'').toUpperCase().replace('FLAT','플랫').replace('ALPHA','알파').replace('LOFT','로프트');const p=+x.pyeong;
+  if(p&&['플랫','알파','로프트'].includes(t))t+=t==='플랫'?(p>=10?10:p>=8?8:7):t==='알파'?(p>=19?20:17):(p<13.5?13:p<14.6?14:15)}
+ const v=VR.find(v=>v.danji===x.danji&&v.cat===(x.cat||'오피스텔')&&t===String(v.type).toUpperCase());return v?v.url:null}
+const vrLink=u=>u?`<a class="vrbtn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">VR 보기 <small>${/matterport\.com/.test(u)?'(같은 타입 3D)':'(네이버·같은 평형)'}</small></a>`:'';
+function items(){return (PAGE.items||[]).map(x=>{const {deal,...rest}=x;return norm({...rest,vr:vrOf(x),complex:NAMEMAP[x.danji]||x.danji||'기타',pyeongKind:x.cat==='아파트'?'공급':'전용',deals:String(deal||'').split(',').map(s=>s.trim()).filter(Boolean)})})}
 function condHtml(P){const F=[['입주일',P.move_in],['희망거래유형',P.want_deal],['희망보증금',P.want_deposit],['희망월세',P.want_rent]].filter(([,v])=>v);
  if(!F.length&&!P.cond)return '';
  return `<div class="note"><b>찾으시는 조건</b>${F.length?`<dl class="spec">${F.map(([l,v])=>`<dt>${l}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${P.cond?`<div style="white-space:pre-wrap;margin-top:4px">${esc(P.cond)}</div>`:''}</div>`}
@@ -56,7 +63,7 @@ function route(){if(!PAGE){$('#gate').hidden=false;$('#page').hidden=true;return
  el.innerHTML=`<section><h2>${esc(PAGE.title)}</h2><p class="mut" style="margin-top:-8px">${d10(PAGE.created)} 작성 · ${d10(PAGE.expires)}까지 볼 수 있어요</p>
  ${condHtml(PAGE)}
  ${PAGE.note?`<div class="box" style="margin-bottom:16px;white-space:pre-wrap">💬 ${esc(PAGE.note)}</div>`:''}
- <div class="grid">${L.map(x=>`<a href="${tok?`#t=${encodeURIComponent(tok)}&`:'#'}d=${x.n}" style="text-decoration:none;color:inherit">${card(x,(x.avail?'':'<p class="mut" style="margin:8px 0 0"><b>거래 상황이 바뀌었어요.</b> 사무소에 확인해 주세요.</p>')+'<p class="mut" style="margin:8px 0 0;font-size:13px">자세히 보기 →</p>')}</a>`).join('')||'<p class="mut">담긴 매물이 없어요.</p>'}</div>
+ <div class="grid">${L.map(x=>`<div><a href="${tok?`#t=${encodeURIComponent(tok)}&`:'#'}d=${x.n}" style="text-decoration:none;color:inherit;display:block">${card({...x,vr:null},(x.avail?'':'<p class="mut" style="margin:8px 0 0"><b>거래 상황이 바뀌었어요.</b> 사무소에 확인해 주세요.</p>')+'<p class="mut" style="margin:8px 0 0;font-size:13px">자세히 보기 →</p>')}</a>${vrLink(x.vr)}</div>`).join('')||'<p class="mut">담긴 매물이 없어요.</p>'}</div>
  <div style="margin-top:18px">${telBtn()}</div>
  <p class="mut" style="font-size:13px;margin-top:16px">이 페이지에는 임대인·세입자 정보와 정확한 호수가 나오지 않아요. 자세한 내용은 상담 때 안내해 드려요.</p></section>`;scrollTo(0,0)}
 window.addEventListener('hashchange',route);
