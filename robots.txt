@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /client
 Sitemap: https://jeie-realty.github.io/sitemap.xml
+
+#DaumWebMasterTool:3525c4358832bc4bfbfa6b8a66ac10800ae0403be6f56b5f5dcc53a38bc6afee:uEwY9d4V/BGPkzpGIDivrQ==
