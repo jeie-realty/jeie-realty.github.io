@@ -63,4 +63,8 @@ function openDetail(x){const nd=x.nd||{},tx=x.tx||{},nv=(x.nos||[]).find(n=>/^\d
  const d=new Date(Date.now()+9*36e5).toISOString().slice(0,10),nw=localStorage.getItem('jei_v')!==d;if(nw)localStorage.setItem('jei_v',d);
  let r='직접';try{const h=new URL(document.referrer).hostname;if(h&&h!==location.hostname)r=/naver/.test(h)?(/blog\.naver/.test(h)?'블로그':'네이버'):/google/.test(h)?'구글':/daum/.test(h)?'다음':/kakao/.test(h)?'카카오':/instagram/.test(h)?'인스타':/tistory/.test(h)?'블로그':'기타'}catch(e){}
  let pa=location.pathname.replace(/index\.html$/,'');if(!pa||pa==='/')pa='/';
- fetch('https://ctgaawyuwqihybxrdcgt.supabase.co/rest/v1/rpc/site_hit',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_g-3Lbb_ygZL5gTvDvU06OA_HoWDzGaE',Authorization:'Bearer sb_publishable_g-3Lbb_ygZL5gTvDvU06OA_HoWDzGaE'},body:JSON.stringify({p_path:pa,p_src:r,p_new:nw}),keepalive:true}).catch(()=>{})}catch(e){}})();
+ const H={'Content-Type':'application/json',apikey:'sb_publishable_g-3Lbb_ygZL5gTvDvU06OA_HoWDzGaE',Authorization:'Bearer sb_publishable_g-3Lbb_ygZL5gTvDvU06OA_HoWDzGaE'};
+ fetch('https://ctgaawyuwqihybxrdcgt.supabase.co/rest/v1/rpc/site_hit',{method:'POST',headers:H,body:JSON.stringify({p_path:pa,p_src:r,p_new:nw}),keepalive:true}).catch(()=>{});
+ // 블로그 글별 유입(12/17): 링크 끝에 ?from=n1223 처럼 글 코드가 붙어 있으면 '/from/코드'로 한 번 더 셈 (코드만 저장, 개인정보 없음)
+ const fm=(location.search.match(/[?&]from=([a-z]\d{4})\b/)||[])[1];if(fm&&!sessionStorage.getItem('jei_f'+fm)){sessionStorage.setItem('jei_f'+fm,'1');fetch('https://ctgaawyuwqihybxrdcgt.supabase.co/rest/v1/rpc/site_hit',{method:'POST',headers:H,body:JSON.stringify({p_path:'/from/'+fm,p_src:'블로그',p_new:nw}),keepalive:true}).catch(()=>{})}
+ }catch(e){}})();
