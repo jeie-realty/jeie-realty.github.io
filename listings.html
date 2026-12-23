@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>용산 오피스텔·아파트·상가 매물 | 신용산역 용산 호반J부동산</title><link rel="canonical" href="https://jeie-realty.github.io/listings.html">
+<title>용산 오피스텔·아파트·상가 매물 | 신용산역 용산 호반J부동산</title><link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="canonical" href="https://jeie-realty.github.io/listings.html">
 <meta property="og:title" content="용산 매물 보기 | 용산 호반J부동산"><meta property="og:image" content="https://jeie-realty.github.io/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="description" content="용산 일대 오피스텔·아파트 매매·전세·월세 매물 목록.">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/site.css?v=12111930"></head><body>
@@ -46,7 +46,8 @@ function draw(){const base=L.filter(x=>!x.lk);const cats=cnt(base,x=>x.cat);
  const [w,pr]=parseQ($('q').value),[p1,p2]=PY?PY.split('-').map(parseFloat):[NaN,NaN];
  let r=inK.filter(x=>(!D||(x.deals||[x.deal]).includes(D))&&(!C||x.complex===C)&&(!F||x.floor===F)&&(!DR||x.dir===DR)&&(isNaN(p1)||(x.pyeong||0)>=p1)&&(isNaN(p2)||(x.pyeong||0)<=p2)&&match(x,w,pr));
  const s=$('sort').value;r.sort((a,b)=>s==='low'?pv(a)-pv(b):s==='high'?pv(b)-pv(a):s==='area'?(b.pyeong||0)-(a.pyeong||0):0);
- $('cnt').textContent=r.length+'건';$('list').innerHTML=r.slice(0,300).map(x=>card(x)).join('')+(r.length>300?'<p class="mut">300건까지 보여 드려요. 조건을 더 골라 주세요.</p>':'')||'<p class="mut">조건에 맞는 매물이 없어요.</p>'}
+ $('cnt').textContent=r.length+'건';const G=new Map();r.forEach(x=>{const k=JSON.stringify([x.complex,x.type,x.pyeong,x.floor,x.deals,x.sale,x.jeonse,x.deposit,x.rent,x.dir,x.cat,!!x.lk]);(G.get(k)||G.set(k,[]).get(k)).push(x)});const gs=[...G.values()];
+ $('list').innerHTML=gs.slice(0,300).map(g=>card(g[0],g.length>1?`<div class="mut" style="font-size:13px;margin-top:6px"><b>같은 조건 ${g.length}건</b> · 호수는 문의해 주세요</div>`:'')).join('')+(gs.length>300?'<p class="mut">300개까지 보여 드려요. 조건을 더 골라 주세요.</p>':'')||'<p class="mut">조건에 맞는 매물이 없어요.</p>'}
 function lookup(){const n=$('no').value.replace(/\D/g,''),o=$('nores');if(!n){o.innerHTML='';return}
  const ms=L.filter(x=>(x.nos||[]).includes(n)),m=ms[0];o.innerHTML=m?`<div class="grid">${ms.map(y=>card(y)).join('')}</div>${m.lk?'<p class="mut">광고 중인 매물이에요. 현재 거래 가능 여부는 02-797-3575로 확인해 주세요.</p>':''}`:'<p class="mut">우리 사무소 광고에서 찾지 못했어요. 번호를 다시 확인하시거나 02-797-3575로 문의해 주세요.</p>'}
 document.addEventListener('click',e=>{const c=e.target.closest('.card[data-id]');if(!c||e.target.closest('a'))return;const x=L.find(y=>y.id===c.dataset.id);if(x)openDetail(x)});
