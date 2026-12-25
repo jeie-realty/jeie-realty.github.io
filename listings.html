@@ -48,7 +48,10 @@ function draw(){const base=L.filter(x=>!x.lk);const cats=cnt(base,x=>x.cat);
  let r=inK.filter(x=>(!D||(x.deals||[x.deal]).includes(D))&&(!C||x.complex===C)&&(!F||x.floor===F)&&(!DR||x.dir===DR)&&(isNaN(p1)||(x.pyeong||0)>=p1)&&(isNaN(p2)||(x.pyeong||0)<=p2)&&match(x,w,pr));
  const s=$('sort').value;r.sort((a,b)=>s==='low'?sv(a,1e12)-sv(b,1e12):s==='high'?sv(b,-1)-sv(a,-1):s==='area'?(b.pyeong||0)-(a.pyeong||0):String(b.ckd||'').localeCompare(String(a.ckd||'')));
  $('cnt').textContent=r.length+'건';const G=new Map();r.forEach(x=>{const k=JSON.stringify([x.complex,x.type,x.pyeong,x.floor,x.deals,x.sale,x.jeonse,x.deposit,x.rent,x.dir,x.cat,!!x.lk]);(G.get(k)||G.set(k,[]).get(k)).push(x)});const gs=[...G.values()];
- $('list').innerHTML=gs.slice(0,300).map(g=>card(g[0],g.length>1?`<div class="mut" style="font-size:13px;margin-top:6px"><b>같은 조건 ${g.length}건</b> · 호수는 문의해 주세요</div>`:'')).join('')+(gs.length>300?'<p class="mut">300개까지 보여 드려요. 조건을 더 골라 주세요.</p>':'')||'<p class="mut">조건에 맞는 매물이 없어요.</p>'}
+ GS=gs;$('list').innerHTML=pg(0)||'<p class="mut">조건에 맞는 매물이 없어요.</p>'}
+let GS=[];const PGN=300;   // 300개씩 보여 주고 [더 보기]로 이어 붙임 (12/25)
+function pg(from){const to=from+PGN,left=GS.length-to;return GS.slice(from,to).map(g=>card(g[0],g.length>1?`<div class="mut" style="font-size:13px;margin-top:6px"><b>같은 조건 ${g.length}건</b> · 호수는 문의해 주세요</div>`:'')).join('')+(left>0?`<p style="grid-column:1/-1;text-align:center;margin:12px 0"><button type="button" class="btn" data-more="${to}">매물 더 보기 (남은 ${left}개)</button></p>`:'')}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-more]');if(b)b.parentNode.outerHTML=pg(+b.dataset.more)});
 function lookup(){const n=$('no').value.replace(/\D/g,''),o=$('nores');if(!n){o.innerHTML='';return}
  const ms=L.filter(x=>(x.nos||[]).includes(n)),m=ms[0];o.innerHTML=m?`<div class="grid">${ms.map(y=>card(y)).join('')}</div>${m.lk?'<p class="mut">광고 중인 매물이에요. 현재 거래 가능 여부는 02-797-3575로 확인해 주세요.</p>':''}`:'<p class="mut">우리 사무소 광고에서 찾지 못했어요. 번호를 다시 확인하시거나 02-797-3575로 문의해 주세요.</p>'}
 document.addEventListener('click',e=>{const c=e.target.closest('.card[data-id]');if(!c||e.target.closest('a'))return;const x=L.find(y=>y.id===c.dataset.id);if(x)openDetail(x)});
