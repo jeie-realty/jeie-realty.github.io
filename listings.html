@@ -21,7 +21,8 @@
 <script>
 let L=[],K='',D='',C='',F='',DR='',PY='',ACT=[];const P=new URLSearchParams(location.search);D=P.get('deal')||'';const $=i=>document.getElementById(i);
 $('q').value=P.get('q')||'';
-const pv=x=>x.sale||x.jeonse||x.deposit||0;
+const sv=(x,e)=>(x.prices||[]).some(p=>p[1])?pv(x):e;   // 금액이 안 보이는 '가격 상담' 카드는 맨 뒤
+const pv=x=>{const d=x.deal,v=d==='매매'?x.sale:d==='전세'?(x.jeonse||x.deposit):d==='월세'?(x.deposit||0)+(x.rent||0)/1e5:0;return v||x.sale||x.jeonse||x.deposit||0};   // 12/25 카드에 보이는 거래의 금액(월세는 보증금, 같으면 월세)
 function chipRow(el,items,cur,set){el.innerHTML=[['','전체'],...items].map(([v,l])=>`<button class="${v===cur?'on':''}" data-v="${esc(v)}">${esc(l)}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.v);draw()})}
 function cnt(arr,f){const m={};arr.forEach(x=>{const k=f(x);if(k)m[k]=(m[k]||0)+1});return m}
 function num(t,u){const v=parseFloat(t);return u==='억'?v*10000:v}
@@ -45,7 +46,7 @@ function draw(){const base=L.filter(x=>!x.lk);const cats=cnt(base,x=>x.cat);
  chipRow($('deal'),['매매','전세','월세'].map(d=>[d,d]),D,v=>D=v); addUI(base);
  const [w,pr]=parseQ($('q').value),[p1,p2]=PY?PY.split('-').map(parseFloat):[NaN,NaN];
  let r=inK.filter(x=>(!D||(x.deals||[x.deal]).includes(D))&&(!C||x.complex===C)&&(!F||x.floor===F)&&(!DR||x.dir===DR)&&(isNaN(p1)||(x.pyeong||0)>=p1)&&(isNaN(p2)||(x.pyeong||0)<=p2)&&match(x,w,pr));
- const s=$('sort').value;r.sort((a,b)=>s==='low'?pv(a)-pv(b):s==='high'?pv(b)-pv(a):s==='area'?(b.pyeong||0)-(a.pyeong||0):0);
+ const s=$('sort').value;r.sort((a,b)=>s==='low'?sv(a,1e12)-sv(b,1e12):s==='high'?sv(b,-1)-sv(a,-1):s==='area'?(b.pyeong||0)-(a.pyeong||0):String(b.ckd||'').localeCompare(String(a.ckd||'')));
  $('cnt').textContent=r.length+'건';const G=new Map();r.forEach(x=>{const k=JSON.stringify([x.complex,x.type,x.pyeong,x.floor,x.deals,x.sale,x.jeonse,x.deposit,x.rent,x.dir,x.cat,!!x.lk]);(G.get(k)||G.set(k,[]).get(k)).push(x)});const gs=[...G.values()];
  $('list').innerHTML=gs.slice(0,300).map(g=>card(g[0],g.length>1?`<div class="mut" style="font-size:13px;margin-top:6px"><b>같은 조건 ${g.length}건</b> · 호수는 문의해 주세요</div>`:'')).join('')+(gs.length>300?'<p class="mut">300개까지 보여 드려요. 조건을 더 골라 주세요.</p>':'')||'<p class="mut">조건에 맞는 매물이 없어요.</p>'}
 function lookup(){const n=$('no').value.replace(/\D/g,''),o=$('nores');if(!n){o.innerHTML='';return}
