@@ -11,7 +11,8 @@ function norm(x){if(x.deal)return x; // 시안 데이터
  const p=[];for(const d of x.deals||[]){if(d==='매매'&&x.sale)p.push(['매매',won(x.sale)]);else if(d==='전세'&&x.jeonse)p.push(['전세',won(x.jeonse)]);else if(d==='월세'&&(x.deposit||x.rent))p.push(['월세',`${won(x.deposit)||0} / ${x.rent??'-'}만`]);else if(!['매매','전세','월세'].includes(d))p.push([d,''])}
  return {...x,deal:(x.deals||[])[0]||'',prices:p,area:x.pyeong?Math.round(x.pyeong*3.3058*10)/10:null}}
 function splitDeal(x){const ds=x.deals||[];if(ds.length<2)return [x];const ps=x.prices||[];
- return ds.map((d,i)=>({...x,id:(x.id||'')+(i?'-'+i:''),deals:[d],deal:d,prices:ps.filter(([k])=>k===d)}))}
+ const own={'반전세':'월세','단기':'월세','급매':'매매','지분매매':'매매'}; // 12/26 표시는 그 거래 카드에만(전세 카드에 '반전세'가 붙던 것)
+ return ds.map((d,i)=>({...x,id:(x.id||'')+(i?'-'+i:''),deals:[d],deal:d,prices:ps.filter(([k])=>k===d),points:(x.points||[]).filter(p=>!own[p]||own[p]===d)}))}
 async function loadListings(){try{const r=await fetch('data/listings.json',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();window.LIST_UPDATED=j.updated;return j.items.map(norm).flatMap(splitDeal)}catch(e){return (window.DEMO_LISTINGS||[]).map(norm)}}
 const flr=x=>x.floor&&x.top?`${x.floor} / ${x.top}`:x.floor||(x.top?`건물 ${x.top}`:'');
 function priceHtml(x){if(x.prices)return x.prices.length?x.prices.map(([d,v])=>`<div class="price">${esc(v||'가격 상담')} <small>${esc(d)}</small></div>`).join(''):'<div class="price">가격 상담</div>';
